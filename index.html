@@ -8,8 +8,8 @@
   <style>
     :root {
       --bg:#0e0922; --panel:#1a1238; --panel2:#261b52; --line:#4a378f;
-      --text:#f8f6ff; --muted:#b8addf; --gold:#ffbe2e; --pink:#ff4db8;
-      --ok:#34d399; --bad:#fb7185;
+      --text:#f8f6ff; --muted:#b8addf; --gold:#ffbe2e; --gray:#474263;
+      --pink:#ff4db8; --ok:#34d399; --bad:#fb7185;
     }
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     body {
@@ -47,22 +47,6 @@
       border-radius:12px; padding:7px 10px; font-size:11px; font-weight:800; cursor:pointer;
     }
     button:disabled { opacity:.55; cursor:not-allowed; }
-    .reel-box {
-      margin-top:10px; position:relative; overflow:hidden; height:114px;
-      border-radius:16px; border:1px solid var(--line); background:#110b26;
-    }
-    .reel-marker {
-      position:absolute; top:0; bottom:0; left:50%; width:3px; transform:translateX(-50%);
-      background:var(--gold); z-index:4;
-    }
-    .reel-track { display:flex; gap:8px; padding:8px; }
-    .reel-item {
-      flex:0 0 96px; height:96px; border-radius:13px; background:var(--panel2);
-      border:1px solid var(--line); overflow:hidden; display:flex; flex-direction:column;
-      align-items:center; justify-content:flex-end; position:relative; font-size:11px; font-weight:900; padding-bottom:6px;
-    }
-    .reel-item img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-    .reel-item span { position:relative; z-index:2; background:rgba(14,9,34,.82); padding:1px 6px; border-radius:999px; color:var(--gold); }
     .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
     .item {
       background:var(--panel2); border:1px solid var(--line); border-radius:16px;
@@ -71,7 +55,7 @@
     .item.leg { border-color:var(--gold); }
     .item.rare { border-color:var(--pink); }
     .photo-wrap {
-      position:relative; height:146px; border-radius:12px; overflow:hidden;
+      position:relative; height:140px; border-radius:12px; overflow:hidden;
       background:linear-gradient(155deg,#3b1d78,#120d26); display:flex; align-items:center; justify-content:center;
     }
     .photo-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
@@ -86,23 +70,28 @@
       border-radius:999px; padding:6px 12px; font-size:12px; font-weight:800; white-space:nowrap; cursor:pointer;
     }
     .chip.on { background:var(--pink); border-color:var(--pink); color:#fff; }
-    .ring-wrap { position:relative; width:206px; height:206px; margin:10px auto; display:grid; place-items:center; }
+    .ring-wrap { position:relative; width:222px; height:222px; margin:12px auto; display:grid; place-items:center; }
     .pointer {
-      position:absolute; top:-4px; z-index:5; width:0; height:0;
-      border-left:10px solid transparent; border-right:10px solid transparent; border-top:18px solid var(--gold);
+      position:absolute; top:-5px; z-index:6; width:0; height:0;
+      border-left:11px solid transparent; border-right:11px solid transparent; border-top:20px solid #fff;
+      filter:drop-shadow(0 0 8px rgba(255,190,46,.9));
     }
     .ring {
       width:100%; height:100%; border-radius:50%;
-      background:conic-gradient(var(--gold) 0 var(--p,45%), #2e2161 var(--p,45%) 100%);
-      -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 15px), #000 calc(100% - 14px));
-      mask:radial-gradient(farthest-side, transparent calc(100% - 15px), #000 calc(100% - 14px));
-      transition:transform 1.4s cubic-bezier(.14,.9,.2,1);
+      background:conic-gradient(var(--gold) 0 var(--p,40%), var(--gray) var(--p,40%) 100%);
+      -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 18px), #000 calc(100% - 17px));
+      mask:radial-gradient(farthest-side, transparent calc(100% - 18px), #000 calc(100% - 17px));
+      transition:transform 1.8s cubic-bezier(.12,.88,.18,1);
     }
     .ring-mid {
-      position:absolute; inset:21px; border-radius:50%; background:#140d2d; border:1px solid var(--line);
-      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      position:absolute; inset:24px; border-radius:50%; background:#140d2d; border:1px solid var(--line);
+      display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:8px;
     }
-    .pct { font-size:28px; font-weight:900; color:var(--gold); }
+    .pct { font-size:28px; font-weight:900; color:var(--gold); line-height:1.05; }
+    .legend { display:flex; justify-content:center; gap:14px; font-size:12px; font-weight:800; margin-top:4px; }
+    .dot { width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:5px; vertical-align:middle; }
+    .slider-box { margin-top:12px; background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:10px 12px; }
+    input[type="range"] { width:100%; accent-color:var(--gold); margin-top:6px; }
     .msg { text-align:center; font-weight:800; min-height:22px; margin-top:8px; font-size:13px; }
     select {
       width:100%; padding:10px; border-radius:12px; border:1px solid var(--line);
@@ -131,11 +120,7 @@
 
   <div id="tab-cases">
     <div class="card">
-      <div class="sec-title"><span>Рулетка кейсов</span><span class="sub">120 / 300 ₽</span></div>
-      <div class="reel-box">
-        <div class="reel-marker"></div>
-        <div class="reel-track" id="reel"></div>
-      </div>
+      <div class="sec-title"><span>Кейсы</span><span class="sub">120 / 300 ₽</span></div>
       <div class="grid2">
         <button class="btn-gold" id="btnC1">Неон · 120 ₽</button>
         <button class="btn-pink" id="btnC2">VIP · 300 ₽</button>
@@ -154,26 +139,39 @@
 
   <div id="tab-upg" style="display:none;">
     <div class="card">
-      <div class="sec-title"><span>Апгрейд</span><span class="sub">кэшбэк 35% при фейле</span></div>
+      <div class="sec-title"><span>Апгрейд</span><span class="sub">жёлтый = вин, серый = фейл</span></div>
       <div class="ring-wrap">
         <div class="pointer"></div>
         <div class="ring" id="ring"></div>
         <div class="ring-mid">
-          <div class="pct" id="pct">0%</div>
-          <div class="sub" id="tier">выбери лот</div>
+          <div class="pct" id="pct">40.0%</div>
+          <div class="sub" id="upgTargetVal">цель: 0 ₽</div>
         </div>
       </div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--gold)"></i>Жёлтый — победа</span>
+        <span><i class="dot" style="background:var(--gray)"></i>Серый — кэшбэк 35%</span>
+      </div>
+
+      <div class="slider-box">
+        <div class="sec-title">
+          <span>Выбери шанс</span>
+          <span class="price" id="chanceLabel">40%</span>
+        </div>
+        <input id="chanceSlider" type="range" min="10" max="85" step="1" value="40" />
+      </div>
+
       <div class="grid2">
         <div>
           <div class="sub">Твой лот</div>
           <select id="upgFrom"></select>
         </div>
         <div>
-          <div class="sub">Хочу получить</div>
+          <div class="sub">Результат при победе</div>
           <select id="upgTo"></select>
         </div>
       </div>
-      <button class="btn-pink" style="margin-top:12px;" id="btnUpg">Прокачать</button>
+      <button class="btn-pink" style="margin-top:12px;" id="btnUpg">Крутить апгрейд</button>
       <div class="msg" id="upgMsg"></div>
     </div>
   </div>
@@ -223,7 +221,7 @@
         { id:'a5', name:'Астра ★', rarity:'Легендарная', val:9999, img:'img/05.jpg', em:'👑' }
       ];
 
-      var KEY = 'altadrop_fixed_v1';
+      var KEY = 'altadrop_wheel_v1';
       var activeFilter = 'all';
       var busy = false;
       var ringDeg = 0;
@@ -246,7 +244,7 @@
       }
       function setBusy(v) {
         busy = v;
-        ['btnC1','btnC2','btnUpg','btnTopup','btnDaily','btnReset'].forEach(function(id) {
+        ['btnC1','btnC2','btnUpg','btnTopup','btnDaily','btnReset','chanceSlider'].forEach(function(id) {
           var el = document.getElementById(id);
           if (el) el.disabled = v;
         });
@@ -278,36 +276,26 @@
         if (t === 'upg') syncUpg();
         if (t === 'market') renderMarket();
       }
-      function buildReel(pool) {
-        var track = document.getElementById('reel');
-        var items = [];
-        for (var i = 0; i < 28; i++) items.push(pool[Math.floor(Math.random() * pool.length)]);
-        track.style.transition = 'none';
-        track.style.transform = 'translateX(0)';
-        track.innerHTML = items.map(function(it) {
-          return '<div class="reel-item">' +
-            '<img src="' + it.img + '" alt="" onerror="this.style.display=\'none\'">' +
-            '<span>' + it.val + ' ₽</span>' +
-          '</div>';
-        }).join('');
-        return items;
-      }
       function syncUpg() {
+        var slider = document.getElementById('chanceSlider');
+        var chance = Number(slider.value) || 40;
         var fromSel = document.getElementById('upgFrom');
         var toSel = document.getElementById('upgTo');
         var fromIdx = Number(fromSel.value);
         var cur = state.inv[fromIdx];
+
+        document.getElementById('chanceLabel').textContent = chance + '%';
+        document.getElementById('pct').textContent = chance.toFixed(1) + '%';
+        document.getElementById('ring').style.setProperty('--p', chance + '%');
+
         if (!cur) {
-          document.getElementById('pct').textContent = '0%';
-          document.getElementById('tier').textContent = 'нет лотов';
+          document.getElementById('upgTargetVal').textContent = 'нет лотов';
           return null;
         }
-        var target = POOL.find(function(x) { return x.id === toSel.value; }) || POOL[POOL.length - 1];
-        var raw = (cur.val / target.val) * 100;
-        var chance = Math.max(15, Math.min(85, raw));
-        document.getElementById('pct').textContent = chance.toFixed(1) + '%';
-        document.getElementById('tier').textContent = chance >= 50 ? 'высокий шанс' : 'риск';
-        document.getElementById('ring').style.setProperty('--p', chance + '%');
+        var pickedTarget = POOL.find(function(x) { return x.id === toSel.value; }) || POOL[POOL.length - 1];
+        var scaledVal = Math.max(cur.val + 100, Math.round((cur.val * 100) / chance));
+        var target = Object.assign({}, pickedTarget, { val: scaledVal });
+        document.getElementById('upgTargetVal').textContent = 'цель: ' + target.val + ' ₽';
         return { fromIdx: fromIdx, cur: cur, target: target, chance: chance };
       }
       function renderMarket() {
@@ -329,9 +317,8 @@
 
         var toSel = document.getElementById('upgTo');
         var prevTo = toSel.value;
-        toSel.innerHTML = POOL.map(function(it) { return '<option value="' + it.id + '">' + it.name + ' (' + it.val + ' ₽)</option>'; }).join('');
-        if (prevTo) toSel.value = prevTo;
-        else toSel.value = 'a5';
+        toSel.innerHTML = POOL.map(function(it) { return '<option value="' + it.id + '">' + it.name + '</option>'; }).join('');
+        toSel.value = prevTo || 'a5';
 
         document.getElementById('invGrid').innerHTML = state.inv.length
           ? state.inv.map(function(it, i) {
@@ -380,38 +367,22 @@
         render();
       });
 
-      function spinCase(cost, rareOnly) {
+      function openCase(cost, rareOnly) {
         if (busy) return;
         var msg = document.getElementById('caseMsg');
-        if (state.balance < cost) { msg.style.color = 'var(--bad)'; msg.textContent = 'Не хватает ₽ — зайди в Бонусы'; return; }
-        setBusy(true);
+        if (state.balance < cost) { msg.style.color = 'var(--bad)'; msg.textContent = 'Не хватает ₽'; return; }
         state.balance -= cost;
-        saveState(); render();
-
         var pool = rareOnly ? POOL.slice(2) : POOL.slice(0, 4);
-        var items = buildReel(pool);
-        var winIdx = 20;
-        var winItem = items[winIdx];
-        var boxW = document.querySelector('.reel-box').clientWidth || 320;
-        var shift = winIdx * 104 - boxW / 2 + 48;
-        msg.style.color = 'var(--gold)'; msg.textContent = 'Крутим кейс...';
-
-        setTimeout(function() {
-          var track = document.getElementById('reel');
-          track.style.transition = 'transform 2s cubic-bezier(.12,.88,.18,1)';
-          track.style.transform = 'translateX(' + (-shift) + 'px)';
-        }, 40);
-
-        setTimeout(function() {
-          state.inv.unshift(Object.assign({}, winItem));
-          saveState(); setBusy(false);
-          msg.style.color = 'var(--ok)'; msg.textContent = 'Дроп: ' + winItem.name;
-          render();
-        }, 2080);
+        var drop = pool[Math.floor(Math.random() * pool.length)];
+        state.inv.unshift(Object.assign({}, drop));
+        saveState();
+        msg.style.color = 'var(--ok)'; msg.textContent = 'Дроп: ' + drop.name;
+        render();
       }
 
-      document.getElementById('btnC1').addEventListener('click', function() { spinCase(120, false); });
-      document.getElementById('btnC2').addEventListener('click', function() { spinCase(300, true); });
+      document.getElementById('btnC1').addEventListener('click', function() { openCase(120, false); });
+      document.getElementById('btnC2').addEventListener('click', function() { openCase(300, true); });
+      document.getElementById('chanceSlider').addEventListener('input', syncUpg);
       document.getElementById('upgFrom').addEventListener('change', syncUpg);
       document.getElementById('upgTo').addEventListener('change', syncUpg);
 
@@ -420,27 +391,36 @@
         var info = syncUpg(), msg = document.getElementById('upgMsg');
         if (!info) { msg.style.color = 'var(--bad)'; msg.textContent = 'Сначала выбей лот'; return; }
         setBusy(true);
-        ringDeg += 1080 + Math.random() * 360;
+
+        var stopDeg = Math.random() * 360;
+        var currentMod = ((ringDeg % 360) + 360) % 360;
+        var delta = (360 - currentMod) + 1440 + stopDeg;
+        ringDeg += delta;
         document.getElementById('ring').style.transform = 'rotate(' + ringDeg + 'deg)';
-        msg.style.color = 'var(--gold)'; msg.textContent = 'Прокачиваем...';
+        msg.style.color = 'var(--gold)'; msg.textContent = 'Крутим...';
 
         setTimeout(function() {
-          if (Math.random() * 100 < info.chance) {
+          // Указатель сверху (0°). При повороте кольца на ringDeg под ним оказывается угол (360 - ringDeg%360)%360.
+          var hitDeg = (360 - (ringDeg % 360)) % 360;
+          var winZoneDeg = (info.chance / 100) * 360;
+          var win = hitDeg <= winZoneDeg;
+
+          if (win) {
             state.inv[info.fromIdx] = Object.assign({}, info.target);
-            msg.style.color = 'var(--ok)'; msg.textContent = 'Успех! Получен ' + info.target.name;
+            msg.style.color = 'var(--ok)';
+            msg.textContent = 'ЖЁЛТЫЙ! Победа: ' + info.target.name + ' (' + info.target.val + ' ₽)';
           } else {
             var cashback = Math.round(info.cur.val * 0.35);
             state.inv.splice(info.fromIdx, 1);
             state.balance += cashback;
-            msg.style.color = 'var(--bad)'; msg.textContent = 'Фейл: кэшбэк +' + cashback + ' ₽';
+            msg.style.color = 'var(--bad)';
+            msg.textContent = 'СЕРЫЙ! Фейл, кэшбэк +' + cashback + ' ₽';
           }
           saveState(); setBusy(false); render();
-        }, 1450);
+        }, 1850);
       });
 
-      document.getElementById('btnTopup').addEventListener('click', function() {
-        state.balance += 1000; saveState(); render();
-      });
+      document.getElementById('btnTopup').addEventListener('click', function() { state.balance += 1000; saveState(); render(); });
       document.getElementById('btnDaily').addEventListener('click', function() {
         state.balance += 1500; saveState();
         document.getElementById('bonusMsg').style.color = 'var(--ok)';
@@ -455,7 +435,6 @@
       });
 
       render();
-      buildReel(POOL);
       renderMarket();
     })();
   </script>
