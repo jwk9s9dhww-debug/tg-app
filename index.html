@@ -43,4 +43,421 @@
       background:linear-gradient(90deg,var(--pink),#9333ea); color:#fff;
     }
     .btn-ghost {
-      border:1px solid var
+      border:1px solid var(--line); background:var(--panel2); color:var(--text);
+      border-radius:12px; padding:7px 10px; font-size:11px; font-weight:800; cursor:pointer;
+    }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    .reel-box {
+      margin-top:10px; position:relative; overflow:hidden; height:114px;
+      border-radius:16px; border:1px solid var(--line); background:#110b26;
+    }
+    .reel-marker {
+      position:absolute; top:0; bottom:0; left:50%; width:3px; transform:translateX(-50%);
+      background:var(--gold); z-index:4;
+    }
+    .reel-track { display:flex; gap:8px; padding:8px; }
+    .reel-item {
+      flex:0 0 96px; height:96px; border-radius:13px; background:var(--panel2);
+      border:1px solid var(--line); overflow:hidden; display:flex; flex-direction:column;
+      align-items:center; justify-content:flex-end; position:relative; font-size:11px; font-weight:900; padding-bottom:6px;
+    }
+    .reel-item img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .reel-item span { position:relative; z-index:2; background:rgba(14,9,34,.82); padding:1px 6px; border-radius:999px; color:var(--gold); }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+    .item {
+      background:var(--panel2); border:1px solid var(--line); border-radius:16px;
+      padding:8px; display:flex; flex-direction:column; gap:6px;
+    }
+    .item.leg { border-color:var(--gold); }
+    .item.rare { border-color:var(--pink); }
+    .photo-wrap {
+      position:relative; height:146px; border-radius:12px; overflow:hidden;
+      background:linear-gradient(155deg,#3b1d78,#120d26); display:flex; align-items:center; justify-content:center;
+    }
+    .photo-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
+    .fallback { font-size:38px; display:none; }
+    .photo-wrap.no-img img { display:none; }
+    .photo-wrap.no-img .fallback { display:block; }
+    .tag { font-size:10px; font-weight:800; padding:2px 8px; border-radius:999px; background:rgba(255,77,184,.2); color:#ffa6dc; width:max-content; }
+    .price { color:var(--gold); font-weight:900; font-size:13px; }
+    .filters { display:flex; gap:6px; overflow:auto; padding-bottom:4px; margin-top:8px; }
+    .chip {
+      border:1px solid var(--line); background:var(--panel2); color:var(--text);
+      border-radius:999px; padding:6px 12px; font-size:12px; font-weight:800; white-space:nowrap; cursor:pointer;
+    }
+    .chip.on { background:var(--pink); border-color:var(--pink); color:#fff; }
+    .ring-wrap { position:relative; width:206px; height:206px; margin:10px auto; display:grid; place-items:center; }
+    .pointer {
+      position:absolute; top:-4px; z-index:5; width:0; height:0;
+      border-left:10px solid transparent; border-right:10px solid transparent; border-top:18px solid var(--gold);
+    }
+    .ring {
+      width:100%; height:100%; border-radius:50%;
+      background:conic-gradient(var(--gold) 0 var(--p,45%), #2e2161 var(--p,45%) 100%);
+      -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 15px), #000 calc(100% - 14px));
+      mask:radial-gradient(farthest-side, transparent calc(100% - 15px), #000 calc(100% - 14px));
+      transition:transform 1.4s cubic-bezier(.14,.9,.2,1);
+    }
+    .ring-mid {
+      position:absolute; inset:21px; border-radius:50%; background:#140d2d; border:1px solid var(--line);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+    }
+    .pct { font-size:28px; font-weight:900; color:var(--gold); }
+    .msg { text-align:center; font-weight:800; min-height:22px; margin-top:8px; font-size:13px; }
+    select {
+      width:100%; padding:10px; border-radius:12px; border:1px solid var(--line);
+      background:#130c2b; color:var(--text); font-weight:800; margin-top:6px;
+    }
+    .nav {
+      position:fixed; left:10px; right:10px; bottom:10px; z-index:30;
+      display:grid; grid-template-columns:repeat(4,1fr); gap:6px;
+      background:#140d2e; border:1px solid var(--line); border-radius:20px; padding:6px;
+    }
+    .nav button {
+      border:0; background:transparent; color:var(--muted); border-radius:14px;
+      padding:9px 4px; font-size:11px; font-weight:900; cursor:pointer;
+    }
+    .nav button.on { background:var(--panel2); color:var(--gold); }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <div class="brand">ALTADROP</div>
+      <div class="sub">Кейсы · Апгрейд · Маркет</div>
+    </div>
+    <div class="bal" id="bal">15000 ₽</div>
+  </div>
+
+  <div id="tab-cases">
+    <div class="card">
+      <div class="sec-title"><span>Рулетка кейсов</span><span class="sub">120 / 300 ₽</span></div>
+      <div class="reel-box">
+        <div class="reel-marker"></div>
+        <div class="reel-track" id="reel"></div>
+      </div>
+      <div class="grid2">
+        <button class="btn-gold" id="btnC1">Неон · 120 ₽</button>
+        <button class="btn-pink" id="btnC2">VIP · 300 ₽</button>
+      </div>
+      <div class="msg" id="caseMsg"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>Инвентарь (<span id="invCnt">0</span>)</span>
+        <button class="btn-ghost" id="btnTopup">+1000 ₽</button>
+      </div>
+      <div class="grid2" id="invGrid"></div>
+    </div>
+  </div>
+
+  <div id="tab-upg" style="display:none;">
+    <div class="card">
+      <div class="sec-title"><span>Апгрейд</span><span class="sub">кэшбэк 35% при фейле</span></div>
+      <div class="ring-wrap">
+        <div class="pointer"></div>
+        <div class="ring" id="ring"></div>
+        <div class="ring-mid">
+          <div class="pct" id="pct">0%</div>
+          <div class="sub" id="tier">выбери лот</div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <div class="sub">Твой лот</div>
+          <select id="upgFrom"></select>
+        </div>
+        <div>
+          <div class="sub">Хочу получить</div>
+          <select id="upgTo"></select>
+        </div>
+      </div>
+      <button class="btn-pink" style="margin-top:12px;" id="btnUpg">Прокачать</button>
+      <div class="msg" id="upgMsg"></div>
+    </div>
+  </div>
+
+  <div id="tab-market" style="display:none;">
+    <div class="card">
+      <div class="sec-title"><span>Маркет</span><span class="sub">каталог</span></div>
+      <div class="filters" id="filters">
+        <button class="chip on" data-f="all">Все</button>
+        <button class="chip" data-f="Легендарная">Легендарная</button>
+        <button class="chip" data-f="Мифическая">Мифическая</button>
+        <button class="chip" data-f="Эпическая">Эпическая</button>
+      </div>
+      <div class="grid2" id="marketGrid"></div>
+      <div class="msg" id="mktMsg"></div>
+    </div>
+  </div>
+
+  <div id="tab-bonus" style="display:none;">
+    <div class="card">
+      <div class="sec-title"><span>Бонусы и сейв</span></div>
+      <div class="grid2" style="margin-top:12px;">
+        <button class="btn-gold" id="btnDaily">+1500 ₽ бонус</button>
+        <button class="btn-pink" id="btnReset">Сбросить сейв</button>
+      </div>
+      <div class="msg" id="bonusMsg"></div>
+    </div>
+  </div>
+
+  <div class="nav" id="nav">
+    <button class="on" data-t="cases">Кейсы</button>
+    <button data-t="upg">Апгрейд</button>
+    <button data-t="market">Маркет</button>
+    <button data-t="bonus">Бонусы</button>
+  </div>
+
+  <script>
+    (function() {
+      var tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+
+      var POOL = [
+        { id:'a1', name:'Кира · Бант', rarity:'Эпическая', val:1200, img:'img/01.jpg', em:'🎀' },
+        { id:'a2', name:'Мия · Очки', rarity:'Эпическая', val:2400, img:'img/02.jpg', em:'🕶️' },
+        { id:'a3', name:'Рин · Готика', rarity:'Мифическая', val:4500, img:'img/03.jpg', em:'🖤' },
+        { id:'a4', name:'Лин · Неон', rarity:'Мифическая', val:6666, img:'img/04.jpg', em:'✨' },
+        { id:'a5', name:'Астра ★', rarity:'Легендарная', val:9999, img:'img/05.jpg', em:'👑' }
+      ];
+
+      var KEY = 'altadrop_fixed_v1';
+      var activeFilter = 'all';
+      var busy = false;
+      var ringDeg = 0;
+
+      function defState() {
+        return { balance: 15000, inv: [Object.assign({}, POOL[0]), Object.assign({}, POOL[1])] };
+      }
+      function loadState() {
+        try {
+          var r = JSON.parse(localStorage.getItem(KEY) || '{}');
+          return {
+            balance: typeof r.balance === 'number' && !isNaN(r.balance) ? r.balance : 15000,
+            inv: Array.isArray(r.inv) ? r.inv : defState().inv
+          };
+        } catch (e) { return defState(); }
+      }
+      var state = loadState();
+      function saveState() {
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      }
+      function setBusy(v) {
+        busy = v;
+        ['btnC1','btnC2','btnUpg','btnTopup','btnDaily','btnReset'].forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el) el.disabled = v;
+        });
+      }
+      function rarityClass(r) {
+        if (r === 'Легендарная') return 'leg';
+        if (r === 'Мифическая') return 'rare';
+        return '';
+      }
+      function cardHTML(it, extra) {
+        return '<div class="item ' + rarityClass(it.rarity) + '">' +
+          '<div class="photo-wrap">' +
+            '<img src="' + it.img + '" alt="' + it.name + '" onerror="this.parentNode.classList.add(\'no-img\')">' +
+            '<div class="fallback">' + it.em + '</div>' +
+          '</div>' +
+          '<span class="tag">' + it.rarity + '</span>' +
+          '<div style="font-weight:800;font-size:13px;">' + it.name + '</div>' +
+          '<div class="price">' + it.val + ' ₽</div>' +
+          (extra || '') +
+        '</div>';
+      }
+      function goTab(t) {
+        ['cases','upg','market','bonus'].forEach(function(k) {
+          document.getElementById('tab-' + k).style.display = k === t ? 'block' : 'none';
+        });
+        document.querySelectorAll('#nav button').forEach(function(b) {
+          b.classList.toggle('on', b.getAttribute('data-t') === t);
+        });
+        if (t === 'upg') syncUpg();
+        if (t === 'market') renderMarket();
+      }
+      function buildReel(pool) {
+        var track = document.getElementById('reel');
+        var items = [];
+        for (var i = 0; i < 28; i++) items.push(pool[Math.floor(Math.random() * pool.length)]);
+        track.style.transition = 'none';
+        track.style.transform = 'translateX(0)';
+        track.innerHTML = items.map(function(it) {
+          return '<div class="reel-item">' +
+            '<img src="' + it.img + '" alt="" onerror="this.style.display=\'none\'">' +
+            '<span>' + it.val + ' ₽</span>' +
+          '</div>';
+        }).join('');
+        return items;
+      }
+      function syncUpg() {
+        var fromSel = document.getElementById('upgFrom');
+        var toSel = document.getElementById('upgTo');
+        var fromIdx = Number(fromSel.value);
+        var cur = state.inv[fromIdx];
+        if (!cur) {
+          document.getElementById('pct').textContent = '0%';
+          document.getElementById('tier').textContent = 'нет лотов';
+          return null;
+        }
+        var target = POOL.find(function(x) { return x.id === toSel.value; }) || POOL[POOL.length - 1];
+        var raw = (cur.val / target.val) * 100;
+        var chance = Math.max(15, Math.min(85, raw));
+        document.getElementById('pct').textContent = chance.toFixed(1) + '%';
+        document.getElementById('tier').textContent = chance >= 50 ? 'высокий шанс' : 'риск';
+        document.getElementById('ring').style.setProperty('--p', chance + '%');
+        return { fromIdx: fromIdx, cur: cur, target: target, chance: chance };
+      }
+      function renderMarket() {
+        var list = activeFilter === 'all' ? POOL : POOL.filter(function(x) { return x.rarity === activeFilter; });
+        document.getElementById('marketGrid').innerHTML = list.map(function(it) {
+          return cardHTML(it, '<button class="btn-gold" data-buy="' + it.id + '">Купить</button>');
+        }).join('');
+      }
+      function render() {
+        document.getElementById('bal').textContent = state.balance + ' ₽';
+        document.getElementById('invCnt').textContent = state.inv.length;
+
+        var fromSel = document.getElementById('upgFrom');
+        var prevFrom = Number(fromSel.value) || 0;
+        fromSel.innerHTML = state.inv.length
+          ? state.inv.map(function(it, i) { return '<option value="' + i + '">' + it.name + ' (' + it.val + ' ₽)</option>'; }).join('')
+          : '<option value="">Пусто</option>';
+        if (state.inv.length) fromSel.value = String(Math.min(prevFrom, state.inv.length - 1));
+
+        var toSel = document.getElementById('upgTo');
+        var prevTo = toSel.value;
+        toSel.innerHTML = POOL.map(function(it) { return '<option value="' + it.id + '">' + it.name + ' (' + it.val + ' ₽)</option>'; }).join('');
+        if (prevTo) toSel.value = prevTo;
+        else toSel.value = 'a5';
+
+        document.getElementById('invGrid').innerHTML = state.inv.length
+          ? state.inv.map(function(it, i) {
+              return cardHTML(it, '<button class="btn-ghost" data-sell="' + i + '">Продать</button>');
+            }).join('')
+          : '<div class="sub">Инвентарь пуст — крути кейс</div>';
+
+        syncUpg();
+      }
+
+      document.getElementById('nav').addEventListener('click', function(e) {
+        var b = e.target.closest('button[data-t]');
+        if (b) goTab(b.getAttribute('data-t'));
+      });
+      document.getElementById('filters').addEventListener('click', function(e) {
+        var b = e.target.closest('button[data-f]');
+        if (!b) return;
+        activeFilter = b.getAttribute('data-f');
+        document.querySelectorAll('#filters .chip').forEach(function(c) { c.classList.toggle('on', c === b); });
+        renderMarket();
+      });
+      document.getElementById('marketGrid').addEventListener('click', function(e) {
+        var b = e.target.closest('button[data-buy]');
+        if (!b || busy) return;
+        var it = POOL.find(function(x) { return x.id === b.getAttribute('data-buy'); });
+        var msg = document.getElementById('mktMsg');
+        if (!it || state.balance < it.val) { msg.style.color = 'var(--bad)'; msg.textContent = 'Не хватает ₽'; return; }
+        state.balance -= it.val;
+        state.inv.unshift(Object.assign({}, it));
+        saveState();
+        msg.style.color = 'var(--ok)'; msg.textContent = 'Куплено: ' + it.name;
+        render();
+      });
+      document.getElementById('invGrid').addEventListener('click', function(e) {
+        var b = e.target.closest('button[data-sell]');
+        if (!b || busy) return;
+        var i = Number(b.getAttribute('data-sell'));
+        var it = state.inv[i];
+        if (!it) return;
+        var gain = Math.round(it.val * 0.75);
+        state.inv.splice(i, 1);
+        state.balance += gain;
+        saveState();
+        document.getElementById('caseMsg').style.color = 'var(--gold)';
+        document.getElementById('caseMsg').textContent = 'Продано за +' + gain + ' ₽';
+        render();
+      });
+
+      function spinCase(cost, rareOnly) {
+        if (busy) return;
+        var msg = document.getElementById('caseMsg');
+        if (state.balance < cost) { msg.style.color = 'var(--bad)'; msg.textContent = 'Не хватает ₽ — зайди в Бонусы'; return; }
+        setBusy(true);
+        state.balance -= cost;
+        saveState(); render();
+
+        var pool = rareOnly ? POOL.slice(2) : POOL.slice(0, 4);
+        var items = buildReel(pool);
+        var winIdx = 20;
+        var winItem = items[winIdx];
+        var boxW = document.querySelector('.reel-box').clientWidth || 320;
+        var shift = winIdx * 104 - boxW / 2 + 48;
+        msg.style.color = 'var(--gold)'; msg.textContent = 'Крутим кейс...';
+
+        setTimeout(function() {
+          var track = document.getElementById('reel');
+          track.style.transition = 'transform 2s cubic-bezier(.12,.88,.18,1)';
+          track.style.transform = 'translateX(' + (-shift) + 'px)';
+        }, 40);
+
+        setTimeout(function() {
+          state.inv.unshift(Object.assign({}, winItem));
+          saveState(); setBusy(false);
+          msg.style.color = 'var(--ok)'; msg.textContent = 'Дроп: ' + winItem.name;
+          render();
+        }, 2080);
+      }
+
+      document.getElementById('btnC1').addEventListener('click', function() { spinCase(120, false); });
+      document.getElementById('btnC2').addEventListener('click', function() { spinCase(300, true); });
+      document.getElementById('upgFrom').addEventListener('change', syncUpg);
+      document.getElementById('upgTo').addEventListener('change', syncUpg);
+
+      document.getElementById('btnUpg').addEventListener('click', function() {
+        if (busy) return;
+        var info = syncUpg(), msg = document.getElementById('upgMsg');
+        if (!info) { msg.style.color = 'var(--bad)'; msg.textContent = 'Сначала выбей лот'; return; }
+        setBusy(true);
+        ringDeg += 1080 + Math.random() * 360;
+        document.getElementById('ring').style.transform = 'rotate(' + ringDeg + 'deg)';
+        msg.style.color = 'var(--gold)'; msg.textContent = 'Прокачиваем...';
+
+        setTimeout(function() {
+          if (Math.random() * 100 < info.chance) {
+            state.inv[info.fromIdx] = Object.assign({}, info.target);
+            msg.style.color = 'var(--ok)'; msg.textContent = 'Успех! Получен ' + info.target.name;
+          } else {
+            var cashback = Math.round(info.cur.val * 0.35);
+            state.inv.splice(info.fromIdx, 1);
+            state.balance += cashback;
+            msg.style.color = 'var(--bad)'; msg.textContent = 'Фейл: кэшбэк +' + cashback + ' ₽';
+          }
+          saveState(); setBusy(false); render();
+        }, 1450);
+      });
+
+      document.getElementById('btnTopup').addEventListener('click', function() {
+        state.balance += 1000; saveState(); render();
+      });
+      document.getElementById('btnDaily').addEventListener('click', function() {
+        state.balance += 1500; saveState();
+        document.getElementById('bonusMsg').style.color = 'var(--ok)';
+        document.getElementById('bonusMsg').textContent = 'Начислено +1500 ₽';
+        render();
+      });
+      document.getElementById('btnReset').addEventListener('click', function() {
+        state = defState(); saveState();
+        document.getElementById('bonusMsg').style.color = 'var(--gold)';
+        document.getElementById('bonusMsg').textContent = 'Сейв сброшен';
+        render();
+      });
+
+      render();
+      buildReel(POOL);
+      renderMarket();
+    })();
+  </script>
+</body>
+</html>
