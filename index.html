@@ -1,12 +1,30 @@
-var POOL = [
-  { id:'a1', name:'Кира · Бант', rarity:'Эпическая', val:1200, img:'img/01.jpg', em:'🎀' },
-  { id:'a2', name:'Мия · Очки', rarity:'Эпическая', val:2400, img:'img/02.jpg', em:'🕶️' },
-  { id:'a3', name:'Рин · Готика', rarity:'Мифическая', val:4500, img:'img/03.jpg', em:'🖤' },
-  { id:'a4', name:'Лин · Неон', rarity:'Мифическая', val:6666, img:'img/04.jpg', em:'✨' },
-  { id:'a5', name:'Астра ★', rarity:'Легендарная', val:9999, img:'img/05.jpg', em:'👑' },
-  { id:'a6', name:'Ника · Чулки', rarity:'Эпическая', val:1800, img:'img/06.jpg', em:'🧦' },
-  { id:'a7', name:'Соня · Кошачий глаз', rarity:'Эпическая', val:3100, img:'img/07.jpg', em:'🐱' },
-  { id:'a8', name:'Вера · Плюш', rarity:'Мифическая', val:5200, img:'img/08.jpg', em:'🧸' },
-  { id:'a9', name:'Даша · Сетка', rarity:'Мифическая', val:7777, img:'img/09.jpg', em:'🕸️' },
-  { id:'a10', name:'Лилит ★', rarity:'Легендарная', val:12500, img:'img/10.jpg', em:'💎' }
-];
+.reel-box {
+  margin-top: 10px; position: relative; overflow: hidden; height: 124px;
+  border-radius: 16px; border: 1px solid var(--line); background: #110b26;
+}
+.reel-box::before, .reel-box::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 44px; z-index: 3; pointer-events: none;
+}
+.reel-box::before { left: 0; background: linear-gradient(90deg, #110b26, transparent); }
+.reel-box::after  { right: 0; background: linear-gradient(270deg, #110b26, transparent); }
+.reel-marker {
+  position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; transform: translateX(-50%);
+  background: var(--gold); z-index: 4; box-shadow: 0 0 12px rgba(255, 190, 46, .9);
+}
+.reel-track { display: flex; gap: 8px; padding: 8px; will-change: transform; }
+.reel-item {
+  flex: 0 0 98px; height: 106px; border-radius: 13px; background: var(--panel2);
+  border: 1px solid var(--line); overflow: hidden; position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding-bottom: 6px; font-size: 11px; font-weight: 900; transition: transform .25s ease, border-color .25s ease;
+}
+.reel-item img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.reel-item .em { position: relative; z-index: 2; font-size: 30px; margin-bottom: 8px; }
+.reel-item span {
+  position: relative; z-index: 2; background: rgba(14, 9, 34, .85);
+  padding: 2px 7px; border-radius: 999px; color: var(--gold);
+}
+.reel-item.win {
+  border-color: var(--gold); transform: scale(1.06);
+  box-shadow: 0 0 18px rgba(255, 190, 46, .55);
+}
