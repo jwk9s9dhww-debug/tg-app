@@ -2,17 +2,115 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Case Upgrader</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Кейсы и апгрейд</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root {
-      --bg: #0f1117;
-      --card: #181c26;
-      --card2: #222836;
-      --text: #f3f5f8;
-      --muted: #9aa3b2;
-      --accent: #3b82f6;
-      --ok: #22c55e;
-      --rare: #38bdf8;
-      --
+    :root { --bg:#0f1117; --card:#181c26; --card2:#222836; --text:#f3f5f8; --muted:#9aa3b2; --accent:#3b82f6; --ok:#22c55e; --rare:#38bdf8; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,sans-serif; padding:14px; }
+    .top { display:flex; justify-content:space-between; align-items:center; background:var(--card); padding:12px 14px; border-radius:14px; margin-bottom:12px; }
+    .bal { font-size:18px; font-weight:800; color:var(--ok); }
+    .tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+    .tab { padding:10px; border-radius:12px; border:1px solid #2b3344; background:var(--card); color:var(--text); font-weight:700; }
+    .tab.active { background:var(--accent); border-color:var(--accent); }
+    .box { background:var(--card); border-radius:14px; padding:14px; margin-bottom:12px; }
+    .btn { width:100%; padding:13px; border:0; border-radius:12px; background:var(--accent); color:#fff; font-size:16px; font-weight:800; }
+    .drop { margin-top:12px; padding:12px; border-radius:12px; background:var(--card2); font-weight:700; min-height:46px; display:flex; align-items:center; justify-content:space-between; }
+    .inv { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+    .item { background:var(--card2); padding:10px; border-radius:10px; font-size:13px; }
+    .muted { color:var(--muted); font-size:13px; }
+    select, .btn2 { width:100%; padding:10px; border-radius:10px; border:1px solid #2b3344; background:var(--card2); color:var(--text); margin-top:8px; font-size:14px; }
+    .btn2 { background:var(--ok); color:#07130b; font-weight:800; border:0; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <div style="font-weight:800;">Кейсы и апгрейд</div>
+      <div class="muted">Запуск в Telegram</div>
+    </div>
+    <div class="bal" id="bal">1000</div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="tCase" onclick="setTab('case')">Кейсы</button>
+    <button class="tab" id="tUpg" onclick="setTab('upg')">Апгрейд</button>
+  </div>
+  <div id="pCase" class="box">
+    <div class="muted">Цена кейса: 100</div>
+    <button class="btn" style="margin-top:10px;" onclick="openCase()">Открыть кейс</button>
+    <div class="drop" id="drop">Пока пусто</div>
+  </div>
+  <div id="pUpg" class="box" style="display:none;">
+    <div class="muted">Выбери предмет из инвентаря и шанс</div>
+    <select id="invSel"></select>
+    <select id="chanceSel">
+      <option value="0.7">70% — обычный ап</option>
+      <option value="0.45">45% — средний ап</option>
+      <option value="0.2">20% — редкий ап</option>
+    </select>
+    <button class="btn2" onclick="doUpgrade()">Апгрейднуть</button>
+    <div class="drop" id="upgRes">Ожидание</div>
+  </div>
+  <div class="box">
+    <div style="font-weight:700;">Инвентарь (<span id="cnt">0</span>)</div>
+    <div class="inv" id="inv"></div>
+  </div>
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+    let balance = 1000, inv = [];
+    const pool = [
+      { name:'Клинок «Неон»', val:80 },
+      { name:'Снайпер «Градиент»', val:160 },
+      { name:'Пистолет «Тьма»', val:110 },
+      { name:'Перчатки «Волна»', val:260 },
+      { name:'Карамбит «Ультра»', val:450 }
+    ];
+    function render() {
+      document.getElementById('bal').textContent = balance;
+      document.getElementById('cnt').textContent = inv.length;
+      const invEl = document.getElementById('inv'), selEl = document.getElementById('invSel');
+      invEl.innerHTML = inv.length ? '' : '<div class="muted">Пусто</div>';
+      selEl.innerHTML = '';
+      inv.forEach((it, i) => {
+        const d = document.createElement('div');
+        d.className = 'item';
+        d.innerHTML = `<b>${it.name}</b><br><span class="muted">+${it.val}</span>`;
+        invEl.appendChild(d);
+        const o = document.createElement('option');
+        o.value = i; o.textContent = `${it.name} (${it.val})`;
+        selEl.appendChild(o);
+      });
+    }
+    function setTab(t) {
+      document.getElementById('tCase').classList.toggle('active', t === 'case');
+      document.getElementById('tUpg').classList.toggle('active', t === 'upg');
+      document.getElementById('pCase').style.display = t === 'case' ? 'block' : 'none';
+      document.getElementById('pUpg').style.display = t === 'upg' ? 'block' : 'none';
+    }
+    function openCase() {
+      if (balance < 100) { document.getElementById('drop').textContent = 'Не хватает баланса'; return; }
+      balance -= 100;
+      const it = pool[Math.floor(Math.random() * pool.length)];
+      inv.unshift({ ...it });
+      document.getElementById('drop').innerHTML = `<span>${it.name}</span><span style="color:var(--rare)">+${it.val}</span>`;
+      render();
+    }
+    function doUpgrade() {
+      const idx = Number(document.getElementById('invSel').value), res = document.getElementById('upgRes');
+      if (!inv.length || Number.isNaN(idx)) { res.textContent = 'Сначала выбей предмет'; return; }
+      const chance = Number(document.getElementById('chanceSel').value), cur = inv[idx];
+      if (Math.random() < chance) {
+        cur.val = Math.round(cur.val * 1.8); cur.name += ' ★';
+        res.innerHTML = `<span style="color:var(--ok)">Успех! ${cur.name} (${cur.val})</span>`;
+      } else {
+        inv.splice(idx, 1);
+        res.innerHTML = `<span style="color:#f87171">Сгорело: ${cur.name}</span>`;
+      }
+      render();
+    }
+    render();
+  </script>
+</body>
+</html>
