@@ -2,48 +2,47 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
   <title>ALTADROP</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    body{margin:0;padding:16px;font-family:system-ui,sans-serif;color:#fff;background:radial-gradient(circle at 50% 0%,#4c1d95,#0e0922 65%);min-height:100vh}
-    .box{background:#1a1238;border:1px solid #4a378f;border-radius:16px;padding:14px;margin-bottom:12px}
-    .row{display:flex;justify-content:space-between;align-items:center}
-    .gold{color:#ffbe2e;font-weight:900}
-    button{width:100%;padding:13px;border:0;border-radius:12px;font-weight:900;background:#ffbe2e;color:#140d2e;margin-top:8px}
-    .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-    .card{background:#261b52;border:1px solid #4a378f;border-radius:12px;padding:10px;text-align:center}
-  </style>
-</head>
-<body>
-  <div class="box row">
-    <b>ALTADROP</b>
-    <span class="gold" id="bal">1000 ₽</span>
-  </div>
-  <div class="box">
-    <div>Кейс (100 ₽)</div>
-    <button id="openBtn">Открыть</button>
-    <div id="msg" style="margin-top:8px;color:#34d399;font-weight:800"></div>
-  </div>
-  <div class="box">
-    <b>Инвентарь</b>
-    <div class="grid" id="inv"></div>
-  </div>
-  <script>
-    var bal = 1000, inv = ['🎀 Кира'];
-    var pool = ['🎀 Кира','🕶️ Мия','🐾 Рин','✨ Лин','👑 Астра'];
-    function draw(){
-      document.getElementById('bal').textContent = bal + ' ₽';
-      document.getElementById('inv').innerHTML = inv.map(function(x){return '<div class="card">'+x+'</div>';}).join('');
+    :root {
+      --bg:#0e0922; --panel:#1a1238; --panel2:#261b52; --line:#4a378f;
+      --text:#f8f6ff; --muted:#b8addf; --gold:#ffbe2e; --pink:#ff4db8;
+      --ok:#34d399; --bad:#fb7185;
     }
-    document.getElementById('openBtn').onclick = function(){
-      if(bal < 100){ document.getElementById('msg').textContent = 'Мало монет'; return; }
-      bal -= 100;
-      var drop = pool[Math.floor(Math.random()*pool.length)];
-      inv.unshift(drop);
-      document.getElementById('msg').textContent = 'Выпало: ' + drop;
-      draw();
-    };
-    draw();
-  </script>
-</body>
-</html>
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body {
+      margin:0; min-height:100vh;
+      background:radial-gradient(circle at 50% -10%, #4c1d95 0%, var(--bg) 60%);
+      color:var(--text); font-family:system-ui,-apple-system,sans-serif;
+      padding:12px 12px 92px;
+    }
+    .top {
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+      background:#1a1238; border:1px solid var(--line); border-radius:18px;
+      padding:10px 14px; position:sticky; top:8px; z-index:20;
+    }
+    .brand { font-weight:900; font-size:17px; color:#ff77cc; }
+    .sub { font-size:11px; color:var(--muted); }
+    .bal {
+      background:#2c1d09; border:1px solid var(--gold); color:var(--gold);
+      padding:7px 13px; border-radius:999px; font-weight:900; font-size:14px; white-space:nowrap;
+    }
+    .hero {
+      margin-top:12px; border-radius:20px; padding:16px;
+      background:linear-gradient(135deg,#5b21b6,#be185d 60%,#d97706);
+      display:flex; justify-content:space-between; align-items:center; gap:12px;
+    }
+    .card {
+      margin-top:12px; border-radius:20px; padding:14px;
+      background:#1a1238; border:1px solid var(--line);
+    }
+    .sec-title { font-weight:900; font-size:15px; display:flex; justify-content:space-between; align-items:center; }
+    .btn-gold {
+      border:0; border-radius:14px; padding:11px 14px; font-weight:900; font-size:13px; cursor:pointer;
+      background:linear-gradient(180deg,#ffe07d,var(--gold)); color:#1c1103;
+    }
+    .btn-pink {
+      width:100%; border:0; border-radius:15px; padding:13px; font-weight:900; font-size:15px; cursor:pointer;
+      background:linear-gradient(90deg,var(--pink
