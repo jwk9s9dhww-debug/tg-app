@@ -2,29 +2,73 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <title>ALTADROP</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ALTADROP Live Feed</title>
   <style>
-    :root {
-      --bg:#120b2e; --panel:#1d1442; --panel2:#2a1e5e; --line:#523ca3;
-      --text:#f8f6ff; --muted:#c2b7e8; --gold:#ffbe2e; --gray:#4c4669;
-      --pink:#ff4db8; --ok:#34d399; --bad:#fb7185;
+    body{margin:0;padding:16px;font-family:system-ui,sans-serif;background:#0e0922;color:#f8f6ff}
+    .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+    .pill{padding:6px 12px;border-radius:999px;background:#1d1442;border:1px solid #523ca3;font-size:12px;font-weight:800}
+    .cfg{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+    input,button{border-radius:12px;border:1px solid #523ca3;padding:9px 12px;font-weight:800}
+    input{background:#1a1238;color:#fff;flex:1;min-width:180px}
+    button{background:#ffbe2e;color:#180f33;border:0;cursor:pointer}
+    .row{background:#1a1238;border:1px solid #4a378f;border-radius:14px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px}
+    .t{color:#b8addf;font-size:12px}
+    .p{color:#ff77cc;font-weight:900}
+    .b{color:#ffbe2e;font-weight:900;white-space:nowrap}
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <b>ALTADROP · Лента игроков</b>
+    <span class="pill" id="status">офлайн</span>
+  </div>
+  <div class="cfg">
+    <input id="hostInp" placeholder="https://твой-сервер или 127.0.0.1:8000" />
+    <input id="tokInp" type="password" placeholder="ADMIN_TOKEN" />
+    <button id="btnConn">Подключить</button>
+  </div>
+  <div id="feed"></div>
+  <script>
+    const feed = document.getElementById('feed');
+    const status = document.getElementById('status');
+    const hostInp = document.getElementById('hostInp');
+    const tokInp = document.getElementById('tokInp');
+    let ws = null;
+
+    hostInp.value = localStorage.getItem('ad_host') || location.host || '127.0.0.1:8000';
+    tokInp.value = localStorage.getItem('ad_tok') || 'change-me-123';
+
+    function addRow(it) {
+      const div = document.createElement('div');
+      div.className = 'row';
+      div.innerHTML = '<div><span class="t">[' + it.time + ']</span> <span class="p">' + it.player + '</span> — ' + it.action + ' <span class="t">' + (it.detail || '') + '</span></div><div class="b">' + it.balance + ' ₽</div>';
+      feed.prepend(div);
     }
-    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-    html, body {
-      margin:0; min-height:100vh;
-      background:radial-gradient(circle at 50% -10%, #5b21b6 0%, var(--bg) 62%);
-      color:var(--text); font-family:system-ui,-apple-system,sans-serif;
+
+    function connect() {
+      if (ws) { try { ws.close(); } catch (e) {} }
+      const raw = hostInp.value.trim().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+      const token = tokInp.value.trim();
+      localStorage.setItem('ad_host', raw);
+      localStorage.setItem('ad_tok', token);
+
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      feed.innerHTML = '';
+      status.textContent = 'подключение...';
+      ws = new WebSocket(proto + '//' + raw + '/ws/admin?token=' + encodeURIComponent(token));
+      ws.onopen = () => { status.textContent = 'онлайн'; };
+      ws.onclose = () => { status.textContent = 'офлайн'; };
+      ws.onerror = () => { status.textContent = 'ошибка'; };
+      ws.onmessage = (e) => {
+        const data = JSON.parse(e.data);
+        if (data.type === 'history') data.items.forEach(addRow);
+        if (data.type === 'event') addRow(data.item);
+      };
     }
-    body { padding:12px 12px 96px; }
-    .top {
-      display:flex; justify-content:space-between; align-items:center; gap:10px;
-      background:var(--panel); border:1px solid var(--line); border-radius:18px;
-      padding:10px 14px; position:sticky; top:8px; z-index:20;
-    }
-    .brand { font-weight:900; font-size:17px; color:#ff77cc; }
-    .sub { font-size:11px; color:var(--muted); }
-    .bal {
-      background:#2c1d09; border:1px solid var(--gold); color:var(--gold);
-      padding:7px 13px; border-radius:999px; font-weight:900; font-size:14px;
+
+    document.getElementById('btnConn').addEventListener('click', connect);
+    connect();
+  </script>
+</body>
+</html>
