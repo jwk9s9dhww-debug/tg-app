@@ -1,33 +1,52 @@
-def add(x, y):
-    return x + y
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Калькулятор TG WebApp</title>
+  <style>
+    body { font-family: sans-serif; padding: 10px; }
+    .calc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 300px; }
+    input { grid-column: 1/-1; padding: 10px; font-size: 18px; text-align: right; }
+    button { padding: 12px; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <div class="calc">
+    <input id="display" type="text" value="0" readonly>
+    <button onclick="append('7')">7</button>
+    <button onclick="append('8')">8</button>
+    <button onclick="append('9')">9</button>
+    <button onclick="append('/')">/</button>
+    <button onclick="append('4')">4</button>
+    <button onclick="append('5')">5</button>
+    <button onclick="append('6')">6</button>
+    <button onclick="append('*')">*</button>
+    <button onclick="append('1')">1</button>
+    <button onclick="append('2')">2</button>
+    <button onclick="append('3')">3</button>
+    <button onclick="append('-')">-</button>
+    <button onclick="append('0')">0</button>
+    <button onclick="append('.')">.</button>
+    <button onclick="calculate()">=</button>
+    <button onclick="append('+')">+</button>
+    <button onclick="clearDisplay()">C</button>
+  </div>
 
-def subtract(x, y):
-    return x - y
-
-def multiply(x, y):
-    return x * y
-
-def divide(x, y):
-    return x / y
-
-print("Выберите операцию:")
-print("1. Сложение")
-print("2. Вычитание")
-print("3. Умножение")
-print("4. Деление")
-
-choice = input("Введите номер операции (1/2/3/4): ")
-
-num1 = float(input("Введите первое число: "))
-num2 = float(input("Введите второе число: "))
-
-if choice == '1':
-    print(f"{num1} + {num2} = {add(num1, num2)}")
-elif choice == '2':
-    print(f"{num1} - {num2} = {subtract(num1, num2)}")
-elif choice == '3':
-    print(f"{num1} * {num2} = {multiply(num1, num2)}")
-elif choice == '4':
-    print(f"{num1} / {num2} = {divide(num1, num2)}")
-else:
-    print("Ошибка: неверный выбор операции.")
+  <script>
+    const display = document.getElementById('display');
+    function append(val) {
+      display.value = display.value === '0' ? val : display.value + val;
+    }
+    function calculate() {
+      try {
+        display.value = eval(display.value);
+      } catch {
+        display.value = 'Ошибка';
+      }
+    }
+    function clearDisplay() {
+      display.value = '0';
+    }
+  </script>
+</body>
+</html>
