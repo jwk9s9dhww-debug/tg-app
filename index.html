@@ -1,28 +1,33 @@
-<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>nixemu check</title>
-  <style>
-    body{margin:0;padding:20px;font-family:system-ui,sans-serif;color:#fff;background:radial-gradient(circle at 50% -10%,#5b21b6 0%,#120b2e 65%);min-height:100vh}
-    .box{background:#1d1442;border:1px solid #523ca3;border-radius:16px;padding:16px}
-    button{margin-top:12px;width:100%;padding:12px;border:0;border-radius:12px;background:#ffbe2e;color:#180f33;font-weight:900}
-  </style>
-</head>
-<body>
-  <div class="box">
-    <b>nixemu OK</b>
-    <div id="st" style="margin-top:8px;color:#c2b7e8">страница загружена</div>
-    <button id="b">Тест клика</button>
-  </div>
-  <script>
-    window.addEventListener('error', function(e){
-      document.getElementById('st').textContent = 'ERR: ' + e.message;
-    });
-    document.getElementById('b').addEventListener('click', function(){
-      document.getElementById('st').textContent = 'Клик работает';
-    });
-  </script>
-</body>
-</html>
+def add(x, y):
+    return x + y
+
+def subtract(x, y):
+    return x - y
+
+def multiply(x, y):
+    return x * y
+
+def divide(x, y):
+    return x / y
+
+print("Выберите операцию:")
+print("1. Сложение")
+print("2. Вычитание")
+print("3. Умножение")
+print("4. Деление")
+
+choice = input("Введите номер операции (1/2/3/4): ")
+
+num1 = float(input("Введите первое число: "))
+num2 = float(input("Введите второе число: "))
+
+if choice == '1':
+    print(f"{num1} + {num2} = {add(num1, num2)}")
+elif choice == '2':
+    print(f"{num1} - {num2} = {subtract(num1, num2)}")
+elif choice == '3':
+    print(f"{num1} * {num2} = {multiply(num1, num2)}")
+elif choice == '4':
+    print(f"{num1} / {num2} = {divide(num1, num2)}")
+else:
+    print("Ошибка: неверный выбор операции.")
